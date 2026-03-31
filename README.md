@@ -1,58 +1,73 @@
 # Harness System
 
-Claude Code 멀티 에이전트 기반 하네스 시스템.
+Claude Code 멀티 에이전트 기반 SDD 개발 워크플로우.
 
-기능 요청 하나로 agent 생성부터 규격 디자인까지 자동으로 처리한다.
+요청 하나로 기획 → 설계 → 개발 → 테스트 → 배포까지 자동으로 처리한다.
 
 ## 개념
 
-**하네스(Harness)** — agent를 원하는 방향으로 일관되게 유도하는 구조적 제약.
+**하네스(Harness)** — agent 파일 안에 박힌 규칙. 같은 Claude도 어떤 규칙을 씌우냐에 따라 완전히 다른 역할이 된다.
 
+> agent = 역할이 부여된 하네스
+
+## 팀 구성
+
+| Agent | 역할 |
+|-------|------|
+| **Gatekeeper** | 진입점. 요청을 분류하고 충돌 확인 후 라우팅 |
+| **Vanguard** | 전체 기획서 작성 |
+| **Specter** | 비관적 비평. 기획의 약점과 리스크 공격 |
+| **Slicer** | 기획서를 독립 배포 단위로 분해 |
+| **Architect** | OpenSpec propose 실행. 4종 문서 생성 |
+| **Engineer** | TDD 기반 구현. apply → verify |
+| **Sentinel** | E2E 테스트 후 archive |
+
+## 워크플로우
+
+```mermaid
+flowchart TD
+    A[요청] --> B[Gatekeeper\n분류 + 충돌 확인]
+
+    B -->|Trivial| C[직접 수정\nopenspec/trivial/ 기록]
+
+    B -->|Minor| D[Architect\npropose]
+    D --> E[Engineer\nTDD + apply + verify]
+    E --> F[Sentinel\nE2E + archive]
+
+    B -->|Major| G[Vanguard\n기획서 작성]
+    G --> H[Specter\n비관적 비평]
+    H --> G
+    G --> I[사용자 승인]
+    I --> J[Slicer\n독립 단위 분해]
+    J --> K[사용자 승인\n슬라이스 단위]
+    K --> D
 ```
-당신 → 목표만 제시
-  ↓
-harness-engineer → agent 생성
-  ↓
-harness-designer → 규격 생성 + agent 수정
-  ↓
-생성된 agents → 각자 규격을 바라보며 작업
-```
+
+## 변경 분류 기준
+
+| 레벨 | 기준 | 처리 |
+|------|------|------|
+| **Trivial** | 단일 파일, 단일 라인, 동작 변경 없음 | Gatekeeper가 직접 수정 |
+| **Minor** | 단일 기능, 동작 변경 있음 | Architect → Engineer → Sentinel |
+| **Major** | 신규 기능, 여러 관심사 | 풀 워크플로우 |
+
+## 기술 스택
+
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec) — Spec-Driven Development 프레임워크
+- Claude Code 멀티 에이전트
 
 ## 구조
 
 ```
 harness-system/
-├── .harness/
-│   ├── planning.md    ← planner agent가 바라보는 기획 규격
-│   ├── action.md      ← developer agent가 바라보는 개발 규격
-│   └── document.md    ← 문서 작성 시 바라보는 규격
+├── AGENTS.md              ← 팀 구성 및 워크플로우 설계 문서
 └── .claude/
     └── agents/
-        ├── harness-engineer.md  ← agent 뼈대 생성
-        └── harness-designer.md  ← 규격 생성 + agent 수정
+        ├── gatekeeper.md
+        ├── vanguard.md
+        ├── specter.md
+        ├── slicer.md
+        ├── architect.md
+        ├── engineer.md
+        └── sentinel.md
 ```
-
-## 사용법
-
-이 프로젝트를 Claude Code로 열고 아래처럼 말하면 된다.
-
-**1. agent 생성**
-```
-파일 관리자 만들 거야, agent 만들어줘
-```
-→ harness-engineer가 필요한 agent 파일을 `.claude/agents/` 에 생성
-
-**2. 규격 생성**
-```
-규격 만들어줘
-```
-→ harness-designer가 `.harness/*.md` 규격을 생성하고 agent가 바라보도록 수정
-
-## 확장
-
-새 역할이 필요하면:
-1. `.harness/` 에 규격 파일 추가
-2. harness-engineer에게 agent 만들어달라고 요청
-
-새 규격이 필요하면:
-1. harness-designer에게 규격 만들어달라고 요청
