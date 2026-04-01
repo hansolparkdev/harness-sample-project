@@ -61,7 +61,7 @@ openspec/slices/2026-003-notification.md
 # [SLICE-YYYY-NNN] 도메인명
 
 **날짜**: YYYY-MM-DD
-**상태**: pending | in-progress | done
+**상태**: pending
 **출처**: [PLAN-YYYY-NNN] {기획서 제목} — `openspec/plans/{기획서 파일명}`
 **의존**: {없음 | SLICE-YYYY-NNN 완료 후}
 
@@ -73,10 +73,10 @@ openspec/slices/2026-003-notification.md
 
 ## 기능 요구사항
 
-기획서에서 이 슬라이스에 해당하는 항목만 발췌한다.
+기획서에서 이 슬라이스에 해당하는 항목만 발췌한다. 상태는 모두 `pending` 으로 초기화.
 
-| ID | 요구사항 | 우선순위 |
-|----|----------|----------|
+| ID | 요구사항 | 우선순위 | 상태 |
+|----|----------|----------|------|
 
 ## 비기능 요구사항
 
@@ -88,7 +88,24 @@ openspec/slices/2026-003-notification.md
 ## 구현 메모
 
 Architect가 propose 시 참고할 기술적 맥락. (선택, 없으면 생략)
+
+## Proposes
+
+Architect가 propose 실행 시 채운다. Slicer는 빈 테이블로 생성.
+
+| ID | 제목 | 포함 F | 상태 | 링크 |
+|----|------|--------|------|------|
 ```
+
+상태 전이 규칙:
+- 슬라이스 상태: `pending` → `in-progress` → `done`
+  - `pending`: 슬라이스 생성 직후
+  - `in-progress`: Architect가 첫 propose 시작 시
+  - `done`: 모든 F 상태가 `done` 이 될 때
+- 기능 요구사항(F) 상태: `pending` → `in-progress` → `done`
+  - `pending`: 슬라이스 생성 직후
+  - `in-progress`: 해당 F가 포함된 propose Architect가 시작 시
+  - `done`: Engineer가 해당 F 구현 완료 + 테스트 통과 시
 
 ### 4단계: 사용자 승인 요청
 

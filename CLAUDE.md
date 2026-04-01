@@ -103,16 +103,17 @@ eslint-plugin-no-unsanitized ^4.1.5
 ### Unit (Vitest)
 - Client Component · 유틸 · 훅 대상. Server Component는 Playwright로 대체.
 - 커버리지 80% 이상 (branches · functions · lines).
-- 파일 위치: 구현 파일과 동일 디렉토리 (`*.test.ts`).
+- 파일 위치: `tests/unit/{기능명}/{파일명}.test.ts(x)`
+- 커버리지 HTML 리포트: `coverage/index.html` (자동 생성 후 브라우저에서 확인)
 - propose의 tasks에 단위 테스트 항목 반드시 포함.
 
 ### E2E (Playwright) — Frontend
 - 핵심 유저 플로우 + Server Component 시나리오 100% 커버.
-- `tests/e2e/` 에 위치.
+- 파일 위치: `tests/e2e/{기능명}/{파일명}.spec.ts`
 
 ### API Test — Backend
 - 모든 엔드포인트 happy path + error case 커버.
-- `tests/api/` 에 위치.
+- 파일 위치: `tests/api/{기능명}/{파일명}.test.ts`
 
 ### Security
 - eslint-plugin-security: SQL 인젝션, eval, RegEx DoS 정적 분석.

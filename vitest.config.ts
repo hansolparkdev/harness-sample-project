@@ -8,7 +8,24 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: [],
-    include: ["**/*.{test,spec}.{ts,tsx}"],
-    exclude: ["node_modules", ".next", "playwright-report", "e2e/**"],
+    include: ["tests/unit/**/*.{test,spec}.{ts,tsx}"],
+    exclude: ["node_modules", ".next"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html"],
+      reportsDirectory: "coverage",
+      thresholds: {
+        branches: 80,
+        functions: 80,
+        lines: 80,
+      },
+      exclude: [
+        "node_modules/**",
+        ".next/**",
+        "tests/**",
+        "*.config.*",
+        "app/**/*.tsx", // Server Component 제외
+      ],
+    },
   },
 });
