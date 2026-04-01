@@ -1,20 +1,24 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  Stack: next@^16.2.2, react@^19.2.0, typescript@^5.9.0, tailwindcss@^4.2.2, @tanstack/react-query@^5.95.0, zustand@^5.0.12
+  Test: vitest@^4.1.2 (Client Component/훅/유틸), @playwright/test@^1.58.2 (E2E + Server Component)
+  Security: eslint@^10.1.0 (flat config), eslint-plugin-security@^4.0.0, eslint-plugin-no-unsanitized@^4.1.5, npm audit (high 이상 CI 실패)
+  Naming: PascalCase(component/type), camelCase(fn/var), UPPER_SNAKE_CASE(const), kebab-case(file)
+  State: React Query(server), Zustand(global client), useState(local)
+  Structure: 단일(Next.js 루트) 또는 모노레포(apps/web, apps/api, packages/*) 가능
+  Dependencies: ^ 고정, 변경 시 npm audit 필수
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - tasks에 단위 테스트 항목 반드시 포함
+    - 기능 요구사항 ID(F-XX) 참조 필수
+    - 구현 전 스펙 승인 필수 (Trivial 제외)
+    - 프론트엔드: E2E 시나리오 포함
+    - 백엔드: API 테스트 케이스 포함
+
+  tasks:
+    - 함수 단위로 분리 (단일 책임)
+    - any 사용 금지 — unknown + 타입가드로 대체
+    - 함수 위 JSDoc 주석 (기능 + 흐름)
+    - 테스트 task는 구현 task와 분리하여 명시
